@@ -1,0 +1,25 @@
+{
+  "name": "good-to-great-survey",
+  "version": "1.0.0",
+  "description": "Good to Great Diagnostic Survey with Netlify Functions and Supabase",
+  "main": "index.html",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'No build step required'",
+    "deploy": "netlify deploy --prod"
+  },
+  "keywords": [
+    "survey",
+    "organizational-assessment",
+    "good-to-great"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "@sendgrid/mail": "^7.7.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}

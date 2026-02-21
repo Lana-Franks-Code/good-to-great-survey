@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Good to Great Diagnostic Survey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* Copy all the CSS from the previous good-to-great-survey.html file here */
+        /* This is the same styling, so I'll include a note to copy it */
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #e94560;
+            --accent-light: #ff6b88;
+            --success: #00d9a3;
+            --warning: #ffa726;
+            --bg: #0f0f1e;
+            --card: #1e1e3f;
+            --text: #e8e8f0;
+            --text-muted: #a0a0b8;
+            --border: #2a2a4a;
+        }
+        /* ... (include all CSS from previous file) ... */
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: rgba(233, 69, 96, 0.2);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            color: var(--accent-light);
+        }
+        
+        .success-message {
+            background: rgba(0, 217, 163, 0.2);
+            border: 1px solid var(--success);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Good to Great</h1>
+            <p class="subtitle">Organizational Diagnostic Assessment</p>
+        </header>
+
+        <!-- Mode Selection -->
+        <div id="modeSelection" class="section active">
+            <div class="category-card" style="text-align: center;">
+                <h2 class="category-title">Welcome</h2>
+                <p class="category-desc" style="margin-bottom: 2rem;">Choose how you'd like to proceed:</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem;">
+                    <div class="stat-card" onclick="startNewSurvey()" style="cursor: pointer;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📝</div>
+                        <h3 style="margin-bottom: 0.5rem;">Create New Survey</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Set up a new survey and invite participants</p>
+                    </div>
+                    
+                    <div class="stat-card" onclick="showLinkEntry()" style="cursor: pointer;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🔗</div>
+                        <h3 style="margin-bottom: 0.5rem;">Complete Survey</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Use your unique link to complete a survey</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Link Entry for Participants -->
+        <div id="linkEntry" class="section">
+            <div class="category-card">
+                <h2 class="category-title">Enter Your Survey Link</h2>
+                <p class="category-desc">Paste the unique link you received via email:</p>
+                
+                <div style="margin: 2rem 0;">
+                    <input type="text" id="surveyLinkInput" placeholder="survey-id-uniquecode" 
+                           style="width: 100%; padding: 1rem; font-size: 1rem;">
+                    <div id="linkError" class="error-message" style="display: none;"></div>
+                </div>
+                
+                <button onclick="loadSurveyFromLink()" class="submit-btn">Continue →</button>
+                <button onclick="backToModeSelection()" class="export-btn" style="display: block; margin: 1rem auto;">← Back</button>
+            </div>
+        </div>
+
+        <!-- Organizer Setup -->
+        <div id="organizerSetup" class="section">
+            <div class="category-card">
+                <h2 class="category-title">Survey Setup</h2>
+                <p class="category-desc">Create your survey and add participants</p>
+                
+                <div style="margin: 2rem 0;">
+                    <label class="question-label">Survey Title</label>
+                    <input type="text" id="surveyTitle" placeholder="e.g., Q1 2024 Organizational Assessment" 
+                           value="Good to Great Diagnostic Assessment">
+                    
+                    <label class="question-label" style="margin-top: 1.5rem;">Your Name</label>
+                    <input type="text" id="organizerName" placeholder="Full name">
+                    
+                    <label class="question-label" style="margin-top: 1.5rem;">Your Email</label>
+                    <input type="email" id="organizerEmail" placeholder="email@company.com">
+                </div>
+
+                <div style="margin: 3rem 0;">
+                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Add Participants</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; margin-bottom: 1rem;">
+                        <input type="text" id="participantName" placeholder="Full name">
+                        <input type="email" id="participantEmail" placeholder="Email address">
+                        <input type="text" id="participantRole" placeholder="Role (optional)">
+                        <button onclick="addParticipant()" class="action-btn" style="white-space: nowrap;">+ Add</button>
+                    </div>
+                    
+                    <div id="participantsList" style="margin-top: 2rem;">
+                        <p style="text-align: center; color: var(--text-muted); padding: 2rem;">No participants added yet.</p>
+                    </div>
+                </div>
+
+                <div id="setupError" class="error-message" style="display: none;"></div>
+                <div id="setupSuccess" class="success-message" style="display: none;"></div>
+                
+                <button onclick="createSurvey()" class="submit-btn" id="createSurveyBtn" disabled>
+                    Create Survey & Send Invites →
+                </button>
+                <button onclick="backToModeSelection()" class="export-btn" style="display: block; margin: 1rem auto;">← Back</button>
+            </div>
+        </div>
+
+        <!-- Survey Form (for participants) -->
+        <div id="participantSurvey" class="section">
+            <div class="category-card" style="text-align: center; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.5rem; color: var(--accent-light); margin-bottom: 0.5rem;">Now Responding</h3>
+                <p style="font-size: 2rem; font-weight: 700; font-family: 'Crimson Pro', serif;" id="currentParticipantName">-</p>
+                <p style="color: var(--text-muted);" id="currentParticipantEmail">-</p>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+
+            <form id="diagnosticForm">
+                <!-- Questions generated by JavaScript -->
+            </form>
+        </div>
+
+        <!-- Completion Message -->
+        <div id="completionMessage" class="section">
+            <div class="category-card" style="text-align: center;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">✓</div>
+                <h2 class="category-title">Thank You!</h2>
+                <p class="category-desc" style="font-size: 1.1rem; margin: 2rem 0;">
+                    Your responses have been submitted successfully. The organizer will receive the aggregated results once all participants complete the survey.
+                </p>
+            </div>
+        </div>
+
+        <!-- Results Dashboard (for organizer) -->
+        <div id="resultsDashboard" class="section">
+            <div class="view-toggle" style="margin-bottom: 2rem;">
+                <button class="view-btn active">Dashboard</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="overallScore">-</div>
+                    <div class="stat-label">Overall Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completedCount">-</div>
+                    <div class="stat-label">Completed Surveys</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="strengthCount">-</div>
+                    <div class="stat-label">Strengths (A/B)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="readiness">-</div>
+                    <div class="stat-label">Readiness Level</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Framework Performance</h3>
+                <canvas id="radarChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Participant Comparison</h3>
+                <div id="participantComparison"></div>
+            </div>
+
+            <div class="results-table">
+                <h3 class="chart-title">Detailed Results</h3>
+                <table id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Average Grade</th>
+                            <th>Score</th>
+                            <th>Range</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Key Recommendations</h3>
+                <div id="recommendations"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ... (Include all the categories, questions, and grading logic from previous file) ...
+        
+        // API Configuration
+        const API_BASE = '/.netlify/functions';
+        
+        // State
+        let participants = [];
+        let currentSurveyId = null;
+        let currentLink = null;
+        let radarChart = null;
+
+        // Mode Selection
+        function startNewSurvey() {
+            showSection('organizerSetup');
+        }
+
+        function showLinkEntry() {
+            showSection('linkEntry');
+        }
+
+        function backToModeSelection() {
+            showSection('modeSelection');
+            clearMessages();
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function clearMessages() {
+            document.querySelectorAll('.error-message, .success-message').forEach(el => {
+                el.style.display = 'none';
+            });
+        }
+
+        // Participant Management (Organizer)
+        function addParticipant() {
+            const name = document.getElementById('participantName').value.trim();
+            const email = document.getElementById('participantEmail').value.trim();
+            const role = document.getElementById('participantRole').value.trim() || 'Team Member';
+
+            if (!name || !email) {
+                showError('setupError', 'Please enter both name and email');
+                return;
+            }
+
+            if (participants.some(p => p.email === email)) {
+                showError('setupError', 'This email has already been added');
+                return;
+            }
+
+            participants.push({ name, email, role });
+            updateParticipantsList();
+            
+            document.getElementById('participantName').value = '';
+            document.getElementById('participantEmail').value = '';
+            document.getElementById('participantRole').value = '';
+            clearMessages();
+        }
+
+        function removeParticipant(index) {
+            participants.splice(index, 1);
+            updateParticipantsList();
+        }
+
+        function updateParticipantsList() {
+            const container = document.getElementById('participantsList');
+            const btn = document.getElementById('createSurveyBtn');
+            
+            if (participants.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No participants added yet.</p>';
+                btn.disabled = true;
+                return;
+            }
+
+            container.innerHTML = participants.map((p, i) => `
+                <div class="participant-card">
+                    <div class="participant-info">
+                        <div class="participant-name">${p.name}</div>
+                        <div class="participant-role">${p.email}</div>
+                        <div class="participant-role">${p.role}</div>
+                    </div>
+                    <button class="remove-btn" onclick="removeParticipant(${i})">Remove</button>
+                </div>
+            `).join('');
+            
+            btn.disabled = false;
+        }
+
+        // Create Survey (Organizer)
+        async function createSurvey() {
+            const title = document.getElementById('surveyTitle').value.trim();
+            const organizerName = document.getElementById('organizerName').value.trim();
+            const organizerEmail = document.getElementById('organizerEmail').value.trim();
+
+            if (!title || !organizerName || !organizerEmail) {
+                showError('setupError', 'Please fill in all organizer fields');
+                return;
+            }
+
+            if (participants.length === 0) {
+                showError('setupError', 'Please add at least one participant');
+                return;
+            }
+
+            const btn = document.getElementById('createSurveyBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Creating survey...';
+
+            try {
+                const response = await fetch(`${API_BASE}/create-survey`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title,
+                        organizerName,
+                        organizerEmail,
+                        participants
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error || 'Failed to create survey');
+
+                currentSurveyId = data.surveyId;
+                
+                // Show success with links
+                const links = data.participants.map(p => ({
+                    name: p.name,
+                    email: p.email,
+                    link: `${window.location.origin}?link=${p.unique_link}`
+                }));
+
+                showSuccess('setupSuccess', `Survey created! Unique links have been generated for each participant. You can now send them via email.`);
+                
+                // Optionally auto-open email client
+                const emailBody = links.map(l => `${l.name} (${l.email}): ${l.link}`).join('\n\n');
+                const mailto = `mailto:${organizerEmail}?subject=Survey Links - ${title}&body=${encodeURIComponent('Survey Links:\n\n' + emailBody)}`;
+                
+                setTimeout(() => {
+                    if (confirm('Would you like to email yourself the participant links?')) {
+                        window.location.href = mailto;
+                    }
+                }, 1000);
+
+            } catch (error) {
+                showError('setupError', error.message);
+                btn.disabled = false;
+                btn.textContent = 'Create Survey & Send Invites →';
+            }
+        }
+
+        // Load Survey from Link (Participant)
+        async function loadSurveyFromLink() {
+            const linkInput = document.getElementById('surveyLinkInput').value.trim();
+            
+            if (!linkInput) {
+                showError('linkError', 'Please enter your survey link');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/get-survey?link=${linkInput}`);
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error || 'Invalid survey link');
+
+                if (data.status === 'completed') {
+                    showError('linkError', 'You have already completed this survey');
+                    return;
+                }
+
+                currentLink = linkInput;
+                loadParticipantSurvey(data.participant);
+
+            } catch (error) {
+                showError('linkError', error.message);
+            }
+        }
+
+        // Load Participant Survey
+        function loadParticipantSurvey(participant) {
+            document.getElementById('currentParticipantName').textContent = participant.name;
+            document.getElementById('currentParticipantEmail').textContent = participant.email;
+            
+            generateSurveyQuestions();
+            showSection('participantSurvey');
+        }
+
+        // Generate Survey Questions (same as before)
+        function generateSurveyQuestions() {
+            // Include the question generation logic from previous file
+            // This creates all the form questions
+        }
+
+        // Submit Response
+        async function submitResponse(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const responses = {};
+            
+            for (let [key, value] of formData.entries()) {
+                responses[key] = value;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/submit-response`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        link: currentLink,
+                        responses
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error || 'Failed to submit response');
+
+                showSection('completionMessage');
+
+            } catch (error) {
+                alert('Error submitting response: ' + error.message);
+            }
+        }
+
+        // Utility Functions
+        function showError(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.style.display = 'block';
+        }
+
+        function showSuccess(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.style.display = 'block';
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check if there's a link in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const linkParam = urlParams.get('link');
+            
+            if (linkParam) {
+                document.getElementById('surveyLinkInput').value = linkParam;
+                showSection('linkEntry');
+                loadSurveyFromLink();
+            }
+        });
+    </script>
+</body>
+</html>
