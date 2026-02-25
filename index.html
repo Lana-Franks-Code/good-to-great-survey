@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Good to Great Diagnostic Survey</title>
+    <title>Good to Great Diagnostic Survey - Multi-Participant</title>
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
@@ -238,137 +238,403 @@
             font-weight: 700;
             cursor: pointer;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 30px rgba(233, 69, 96, 0.6);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .participant-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: var(--secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            margin-bottom: 0.75rem;
+        }
+
+        .participant-card:hover {
+            border-color: var(--accent);
+        }
+
+        .participant-card.completed {
+            border-color: var(--success);
+            background: rgba(0, 217, 163, 0.1);
+        }
+
+        .participant-info {
+            flex: 1;
+        }
+
+        .participant-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .participant-role {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .participant-status {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .status-pending {
+            background: rgba(255, 167, 38, 0.2);
+            color: var(--warning);
+        }
+
+        .status-completed {
+            background: rgba(0, 217, 163, 0.2);
+            color: var(--success);
+        }
+
+        .remove-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            background: var(--secondary);
+            color: var(--success);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            background: var(--success);
+            color: var(--primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.2);
+        }
+
+        .stat-value {
+            font-family: 'Crimson Pro', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chart-container {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--accent-light);
+        }
+
+        .results-table {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            font-weight: 600;
+            color: var(--accent-light);
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .grade-A { background: rgba(0, 217, 163, 0.2); color: var(--success); }
+        .grade-B { background: rgba(76, 175, 80, 0.2); color: #4caf50; }
+        .grade-C { background: rgba(255, 167, 38, 0.2); color: var(--warning); }
+        .grade-D { background: rgba(255, 152, 0, 0.2); color: #ff9800; }
+        .grade-F { background: rgba(233, 69, 96, 0.2); color: var(--accent); }
+
+        .recommendation-card {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.1), rgba(255, 107, 136, 0.1));
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .recommendation-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent-light);
+        }
+
+        .recommendation-text {
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .export-btn {
+            padding: 0.75rem 2rem;
+            background: var(--secondary);
+            color: var(--text);
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-right: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .export-btn:hover {
+            border-color: var(--accent);
+            background: var(--card);
+        }
+
+        .participant-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .participant-score-card {
+            background: var(--secondary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .participant-score-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--accent-light);
+        }
+
+        .participant-score-role {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .participant-score-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, var(--accent-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .grade-options {
+                justify-content: center;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .participant-card {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .action-btn, .remove-btn {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="container">
         <header>
             <h1>Good to Great</h1>
-            <p class="subtitle">Organizational Diagnostic Assessment</p>
+            <p class="subtitle">Multi-Participant Diagnostic Assessment</p>
         </header>
 
-        <!-- Mode Selection -->
-        <div id="modeSelection" class="section active">
-            <div class="category-card" style="text-align: center;">
-                <h2 class="category-title">Welcome</h2>
-                <p class="category-desc" style="margin-bottom: 2rem;">Choose how you'd like to proceed:</p>
-                
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem;">
-                    <div class="stat-card" onclick="startNewSurvey()" style="cursor: pointer;">
-                        <div style="font-size: 3rem; margin-bottom: 1rem;">📝</div>
-                        <h3 style="margin-bottom: 0.5rem;">Create New Survey</h3>
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">Set up a new survey and invite participants</p>
-                    </div>
-                    
-                    <div class="stat-card" onclick="showLinkEntry()" style="cursor: pointer;">
-                        <div style="font-size: 3rem; margin-bottom: 1rem;">🔗</div>
-                        <h3 style="margin-bottom: 0.5rem;">Complete Survey</h3>
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">Use your unique link to complete a survey</p>
-                    </div>
-                </div>
-            </div>
+        <div class="view-toggle">
+            <button class="view-btn active" onclick="switchSection('setup')">1. Setup</button>
+            <button class="view-btn" onclick="switchSection('survey')" id="surveyBtn">2. Survey</button>
+            <button class="view-btn" onclick="switchSection('dashboard')" id="dashboardBtn">3. Dashboard</button>
         </div>
 
-        <!-- Link Entry for Participants -->
-        <div id="linkEntry" class="section">
-            <div class="category-card">
-                <h2 class="category-title">Enter Your Survey Link</h2>
-                <p class="category-desc">Paste the unique link you received via email:</p>
-                
-                <div style="margin: 2rem 0;">
-                    <input type="text" id="surveyLinkInput" placeholder="survey-id-uniquecode" 
-                           style="width: 100%; padding: 1rem; font-size: 1rem;">
-                    <div id="linkError" class="error-message" style="display: none;"></div>
-                </div>
-                
-                <button onclick="loadSurveyFromLink()" class="submit-btn">Continue →</button>
-                <button onclick="backToModeSelection()" class="export-btn" style="display: block; margin: 1rem auto;">← Back</button>
-            </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
         </div>
 
-        <!-- Organizer Setup -->
-        <div id="organizerSetup" class="section">
+        <!-- SETUP SECTION -->
+        <div id="setup" class="section active">
             <div class="category-card">
-                <h2 class="category-title">Survey Setup</h2>
-                <p class="category-desc">Create your survey and add participants</p>
-                
-                <div style="margin: 2rem 0;">
-                    <label class="question-label">Survey Title</label>
-                    <input type="text" id="surveyTitle" placeholder="e.g., Q1 2024 Organizational Assessment" 
-                           value="Good to Great Diagnostic Assessment">
-                    
-                    <label class="question-label" style="margin-top: 1.5rem;">Your Name</label>
-                    <input type="text" id="organizerName" placeholder="Full name">
-                    
-                    <label class="question-label" style="margin-top: 1.5rem;">Your Email</label>
-                    <input type="email" id="organizerEmail" placeholder="email@company.com">
+                <div class="category-header">
+                    <h2 class="category-title">Survey Setup</h2>
+                    <p class="category-desc">Add participants who will complete the diagnostic. Minimum 1 participant required.</p>
                 </div>
 
-                <div style="margin: 3rem 0;">
-                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Add Participants</h3>
+                <div style="margin-bottom: 2rem;">
+                    <label class="question-label">Add Participant</label>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; margin-bottom: 1rem;">
-                        <input type="text" id="participantName" placeholder="Full name">
-                        <input type="email" id="participantEmail" placeholder="Email address">
-                        <input type="text" id="participantRole" placeholder="Role (optional)">
-                        <button onclick="addParticipant()" class="action-btn" style="white-space: nowrap;">+ Add</button>
+                        <input type="text" id="participantName" placeholder="Full name" onkeypress="if(event.key==='Enter') addParticipant()">
+                        <input type="email" id="participantEmail" placeholder="Email address" onkeypress="if(event.key==='Enter') addParticipant()">
+                        <input type="text" id="participantRole" placeholder="Role/Title (optional)" onkeypress="if(event.key==='Enter') addParticipant()">
+                        <button onclick="addParticipant()" style="padding: 0.75rem 2rem; background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; white-space: nowrap;">+ Add</button>
                     </div>
-                    
-                    <div id="participantsList" style="margin-top: 2rem;">
+                </div>
+
+                <div id="participantsList" style="margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--text-muted);">Participants (<span id="participantCount">0</span>)</h3>
+                    <div id="participantsContainer">
                         <p style="text-align: center; color: var(--text-muted); padding: 2rem;">No participants added yet.</p>
                     </div>
                 </div>
 
-                <div id="setupError" class="error-message" style="display: none;"></div>
-                <div id="setupSuccess" class="success-message" style="display: none;"></div>
-                
-                <button onclick="createSurvey()" class="submit-btn" id="createSurveyBtn" disabled>
-                    Create Survey & Send Invites →
-                </button>
-                <button onclick="backToModeSelection()" class="export-btn" style="display: block; margin: 1rem auto;">← Back</button>
+                <button onclick="startSurvey()" class="submit-btn" id="startSurveyBtn" disabled>Start Survey →</button>
+
+                <div style="text-align: center; margin-top: 1rem;">
+                    <button onclick="sendAllEmails()" class="export-btn" id="sendAllBtn" disabled>📧 Send Link to All Participants</button>
+                    <button onclick="copyCurrentLink()" class="export-btn">📋 Copy Survey Link</button>
+                </div>
             </div>
         </div>
 
-        <!-- Survey Form (for participants) -->
-        <div id="participantSurvey" class="section">
+        <!-- SURVEY SECTION -->
+        <div id="survey" class="section">
             <div class="category-card" style="text-align: center; margin-bottom: 2rem;">
                 <h3 style="font-size: 1.5rem; color: var(--accent-light); margin-bottom: 0.5rem;">Now Responding</h3>
-                <p style="font-size: 2rem; font-weight: 700; font-family: 'Crimson Pro', serif;" id="currentParticipantName">-</p>
-                <p style="color: var(--text-muted);" id="currentParticipantEmail">-</p>
-            </div>
-
-            <div class="progress-bar-container">
-                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                <p style="font-size: 2rem; font-weight: 700; font-family: 'Crimson Pro', serif;" id="currentParticipant">-</p>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;" id="currentRole">-</p>
+                <p style="color: var(--text-muted);">Response <span id="currentResponseNum">0</span> of <span id="totalResponses">0</span></p>
             </div>
 
             <form id="diagnosticForm">
-                <!-- Questions generated by JavaScript -->
+                <!-- Questions will be generated by JavaScript -->
             </form>
         </div>
 
-        <!-- Completion Message -->
-        <div id="completionMessage" class="section">
-            <div class="category-card" style="text-align: center;">
-                <div style="font-size: 4rem; margin-bottom: 1rem;">✓</div>
-                <h2 class="category-title">Thank You!</h2>
-                <p class="category-desc" style="font-size: 1.1rem; margin: 2rem 0;">
-                    Your responses have been submitted successfully. The organizer will receive the aggregated results once all participants complete the survey.
-                </p>
-            </div>
-        </div>
-
-        <!-- Results Dashboard (for organizer) -->
-        <div id="resultsDashboard" class="section">
-            <div class="view-toggle" style="margin-bottom: 2rem;">
-                <button class="view-btn active">Dashboard</button>
-            </div>
-
+        <!-- DASHBOARD SECTION -->
+        <div id="dashboard" class="section">
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-value" id="overallScore">-</div>
                     <div class="stat-label">Overall Score</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-value" id="completedCount">-</div>
-                    <div class="stat-label">Completed Surveys</div>
+                    <div class="stat-value" id="participantsTotal">-</div>
+                    <div class="stat-label">Participants</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-value" id="strengthCount">-</div>
@@ -381,8 +647,13 @@
             </div>
 
             <div class="chart-container">
-                <h3 class="chart-title">Framework Performance</h3>
+                <h3 class="chart-title">Framework Performance (Aggregated)</h3>
                 <canvas id="radarChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Category Breakdown</h3>
+                <canvas id="barChart"></canvas>
             </div>
 
             <div class="chart-container">
@@ -409,264 +680,676 @@
                 <h3 class="chart-title">Key Recommendations</h3>
                 <div id="recommendations"></div>
             </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="export-btn" onclick="exportResults()">📥 Export PDF</button>
+                <button class="export-btn" onclick="restartSurvey()">🔄 New Survey</button>
+            </div>
         </div>
     </div>
 
     <script>
-        // ... (Include all the categories, questions, and grading logic from previous file) ...
-        
-        // API Configuration
-        const API_BASE = '/.netlify/functions';
-        
-        // State
+        // Data structures
         let participants = [];
-        let currentSurveyId = null;
-        let currentLink = null;
+        let allResponses = [];
+        let currentParticipantIndex = 0;
         let radarChart = null;
+        let barChart = null;
 
-        // Mode Selection
-        function startNewSurvey() {
-            showSection('organizerSetup');
+        const categories = {
+            'Level 5 Leadership': {
+                questions: [
+                    'The leaders who sit in the most powerful seats in our organization are ambitious first and foremost for the cause, the organization, the work—not themselves—and they have an iron will to do whatever it takes.',
+                    'The leaders display an ever-improving track record of making Level 5 decisions—decisions that prove best for the long-term greatness of the company.',
+                    'Leaders practice the window and the mirror. They point out the window to give credit for success and look in the mirror to take responsibility for failures.',
+                    'Leaders inspire others primarily via inspired standards—excellence, hard work, sacrifice, and integrity—not with an inspiring public persona.',
+                    'Our culture values substance over style, integrity over personality, and results over intentions.',
+                    'Members of our leadership team dialogue and debate in search of the best answer up until the point of decision, then unify behind the decision.'
+                ],
+                keys: ['l5_1', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6']
+            },
+            'First Who, Then What': {
+                questions: [
+                    'We are rigorous in our selection process for getting new people on the bus.',
+                    'We invest substantial time in evaluating each candidate, making systematic use of at least three evaluation devices.',
+                    'When in doubt, we do not bring the person on the bus; we have the discipline to let a seat go unfilled until we find the right person.',
+                    'We do an exceptional job of retaining the right people on the bus; we perpetuate our good decisions for a very long time.',
+                    'We have 100% of the key seats on the bus filled with the right people.',
+                    'When we know we need to make a people change, we deal with the issue rigorously but not ruthlessly.',
+                    'When confronted with any problem or opportunity, our natural habit is to translate the decision from a "what" question into a "who" decision.'
+                ],
+                keys: ['fw_1', 'fw_2', 'fw_3', 'fw_4', 'fw_5', 'fw_6', 'fw_7']
+            },
+            'Confront Brutal Facts': {
+                questions: [
+                    'When things go wrong, we conduct "autopsies without blame"—we seek to understand root causes rather than pin blame on an individual.',
+                    'Our leaders ask a lot of questions, creating a climate of vibrant dialogue and debate about the brutal facts.',
+                    'People in our culture are never penalized for bringing forth the brutal facts.',
+                    'We make excellent use of data, metrics and hard tangible evidence to assess external threats and internal weakness.',
+                    'Despite whatever brutal facts we face, we have unwavering faith that we can and will prevail in the end.'
+                ],
+                keys: ['cf_1', 'cf_2', 'cf_3', 'cf_4', 'cf_5']
+            },
+            'Hedgehog Concept': {
+                questions: [
+                    'We have a simple, coherent strategic concept that we pursue with relentless consistency.',
+                    'Our Hedgehog Concept reflects deep understanding of the three circles: what we can be passionate about, what we can be best in world at, and what drives our economic/resource engine.',
+                    'We know what we can be best in the world at, and we limit our primary arenas of activity to those for which we have great passion.',
+                    'We believe that great results come by a series of good decisions—actions taken with understanding, not bravado—in line with our Hedgehog Concept.'
+                ],
+                keys: ['hh_1', 'hh_2', 'hh_3', 'hh_4']
+            },
+            'Culture of Discipline': {
+                questions: [
+                    'We have the discipline to say "No thank you" to big opportunities that do not fit within our Hedgehog Concept.',
+                    'People understand they do not have "jobs"—they have responsibilities—and grasp the distinction between tasks and taking full responsibility for results.',
+                    'We do not spend time motivating or disciplining our people; we recruit self-motivated, self-disciplined people and manage the system, not the people.',
+                    'In our culture, people go to extremes to fulfill their commitments and deliver results, bordering at times on fanaticism.'
+                ],
+                keys: ['cd_1', 'cd_2', 'cd_3', 'cd_4']
+            },
+            'The Flywheel': {
+                questions: [
+                    'We understand that building greatness never happens in one fell swoop—there is no single defining action or killer innovation that can bring sustained greatness.',
+                    'We build greatness by a cumulative process—step by step, action by action, day by day—turn by turn of the flywheel.',
+                    'When examining our behavior, one word that comes to mind is consistency—of purpose, values, Hedgehog, high standards, and people.',
+                    'We do not succumb to the lazy search for a silver bullet solution—be it a new program, motivational event, sexy technology, or big acquisition.'
+                ],
+                keys: ['fw_8', 'fw_9', 'fw_10', 'fw_11']
+            },
+            'Preserve Core/Stimulate Progress': {
+                questions: [
+                    'We have a passionately-held set of core values that we adhere to, no matter how much the world changes around us.',
+                    'We have an enduring purpose or mission—a reason for being—that goes beyond just making money.',
+                    'While we hold our core values constant, we stimulate progress—change, improvement, innovation, and renewal—in everything surrounding the core values.',
+                    'We have a remarkable success rate at achieving our BHAGs (big hairy audacious goals); we rarely fall short of the extreme standards we set.'
+                ],
+                keys: ['pc_1', 'pc_2', 'pc_3', 'pc_4']
+            },
+            'Clock Building': {
+                questions: [
+                    'Our chief leader is a clock-builder, not just a time teller—building a system that can prosper beyond his or her presence.',
+                    'We have red flag mechanisms that bring brutal facts to our attention and force us to confront those facts, no matter how uncomfortable.',
+                    'No matter what short term pressures we face, we build for long-term greatness; we manage not for the quarter, but for the quarter century.'
+                ],
+                keys: ['cb_1', 'cb_2', 'cb_3']
+            },
+            'Output Results': {
+                questions: [
+                    'Delivers Superior Performance: We deliver exceptional financial returns and achievement of corporate purpose (or results and efficiency in delivering on social mission).',
+                    'Makes a Distinctive Impact: We make such a unique contribution that if we disappeared, we would leave a hole that could not easily be filled.',
+                    'Achieves Lasting Endurance: We can deliver exceptional results over a long period, beyond any single leader, great idea, market cycle, or program.'
+                ],
+                keys: ['out_1', 'out_2', 'out_3']
+            }
+        };
+
+        const gradeValues = { 'A': 4, 'B': 3, 'C': 2, 'D': 1, 'F': 0 };
+
+        // Generate survey questions
+        function generateSurveyQuestions() {
+            const form = document.getElementById('diagnosticForm');
+            let html = '';
+
+            for (let [category, data] of Object.entries(categories)) {
+                html += `
+                    <div class="category-card">
+                        <div class="category-header">
+                            <h2 class="category-title">${category}</h2>
+                        </div>
+                `;
+
+                data.questions.forEach((question, idx) => {
+                    const key = data.keys[idx];
+                    html += `
+                        <div class="question-group">
+                            <label class="question-label">${question}</label>
+                            <div class="grade-options">
+                                <div class="grade-option"><input type="radio" name="${key}" value="A" id="${key}_A" required><label for="${key}_A">A</label></div>
+                                <div class="grade-option"><input type="radio" name="${key}" value="B" id="${key}_B"><label for="${key}_B">B</label></div>
+                                <div class="grade-option"><input type="radio" name="${key}" value="C" id="${key}_C"><label for="${key}_C">C</label></div>
+                                <div class="grade-option"><input type="radio" name="${key}" value="D" id="${key}_D"><label for="${key}_D">D</label></div>
+                                <div class="grade-option"><input type="radio" name="${key}" value="F" id="${key}_F"><label for="${key}_F">F</label></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+            }
+
+            html += '<button type="submit" class="submit-btn" id="submitBtn">Submit Response →</button>';
+            form.innerHTML = html;
+
+            form.addEventListener('change', updateProgress);
+            form.addEventListener('submit', handleSubmit);
         }
 
-        function showLinkEntry() {
-            showSection('linkEntry');
-        }
-
-        function backToModeSelection() {
-            showSection('modeSelection');
-            clearMessages();
-        }
-
-        function showSection(sectionId) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.getElementById(sectionId).classList.add('active');
-        }
-
-        function clearMessages() {
-            document.querySelectorAll('.error-message, .success-message').forEach(el => {
-                el.style.display = 'none';
-            });
-        }
-
-        // Participant Management (Organizer)
+        // Participant management
         function addParticipant() {
-            const name = document.getElementById('participantName').value.trim();
-            const email = document.getElementById('participantEmail').value.trim();
-            const role = document.getElementById('participantRole').value.trim() || 'Team Member';
-
-            if (!name || !email) {
-                showError('setupError', 'Please enter both name and email');
-                return;
-            }
-
-            if (participants.some(p => p.email === email)) {
-                showError('setupError', 'This email has already been added');
-                return;
-            }
-
-            participants.push({ name, email, role });
-            updateParticipantsList();
+            const nameInput = document.getElementById('participantName');
+            const emailInput = document.getElementById('participantEmail');
+            const roleInput = document.getElementById('participantRole');
             
-            document.getElementById('participantName').value = '';
-            document.getElementById('participantEmail').value = '';
-            document.getElementById('participantRole').value = '';
-            clearMessages();
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const role = roleInput.value.trim() || 'Team Member';
+            
+            if (!name) {
+                alert('Please enter a participant name.');
+                nameInput.focus();
+                return;
+            }
+
+            if (!email) {
+                alert('Please enter an email address.');
+                emailInput.focus();
+                return;
+            }
+
+            // Basic email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address.');
+                emailInput.focus();
+                return;
+            }
+
+            // Check for duplicate email
+            if (participants.some(p => p.email.toLowerCase() === email.toLowerCase())) {
+                alert('This email address has already been added.');
+                emailInput.focus();
+                return;
+            }
+            
+            participants.push({
+                id: Date.now(),
+                name: name,
+                email: email,
+                role: role,
+                completed: false,
+                responses: null
+            });
+            
+            nameInput.value = '';
+            emailInput.value = '';
+            roleInput.value = '';
+            nameInput.focus();
+            
+            updateParticipantsList();
         }
 
-        function removeParticipant(index) {
-            participants.splice(index, 1);
+        function removeParticipant(id) {
+            participants = participants.filter(p => p.id !== id);
             updateParticipantsList();
         }
 
         function updateParticipantsList() {
-            const container = document.getElementById('participantsList');
-            const btn = document.getElementById('createSurveyBtn');
+            const container = document.getElementById('participantsContainer');
+            const count = document.getElementById('participantCount');
+            const startBtn = document.getElementById('startSurveyBtn');
+            const sendAllBtn = document.getElementById('sendAllBtn');
+            
+            count.textContent = participants.length;
+            startBtn.disabled = participants.length === 0;
+            if (sendAllBtn) sendAllBtn.disabled = participants.length === 0;
             
             if (participants.length === 0) {
                 container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No participants added yet.</p>';
-                btn.disabled = true;
                 return;
             }
-
-            container.innerHTML = participants.map((p, i) => `
-                <div class="participant-card">
+            
+            container.innerHTML = participants.map(p => `
+                <div class="participant-card ${p.completed ? 'completed' : ''}">
                     <div class="participant-info">
                         <div class="participant-name">${p.name}</div>
                         <div class="participant-role">${p.email}</div>
                         <div class="participant-role">${p.role}</div>
                     </div>
-                    <button class="remove-btn" onclick="removeParticipant(${i})">Remove</button>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                        <span class="participant-status ${p.completed ? 'status-completed' : 'status-pending'}">
+                            ${p.completed ? '✓ Completed' : 'Pending'}
+                        </span>
+                        ${!p.completed ? `
+                            <button class="action-btn" onclick="sendEmail('${p.email}', '${p.name.replace(/'/g, "\\'")}')">📧 Send Link</button>
+                            <button class="remove-btn" onclick="removeParticipant(${p.id})">Remove</button>
+                        ` : ''}
+                    </div>
                 </div>
             `).join('');
-            
-            btn.disabled = false;
         }
 
-        // Create Survey (Organizer)
-        async function createSurvey() {
-            const title = document.getElementById('surveyTitle').value.trim();
-            const organizerName = document.getElementById('organizerName').value.trim();
-            const organizerEmail = document.getElementById('organizerEmail').value.trim();
-
-            if (!title || !organizerName || !organizerEmail) {
-                showError('setupError', 'Please fill in all organizer fields');
-                return;
-            }
-
-            if (participants.length === 0) {
-                showError('setupError', 'Please add at least one participant');
-                return;
-            }
-
-            const btn = document.getElementById('createSurveyBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="loading"></span> Creating survey...';
-
-            try {
-                const response = await fetch(`${API_BASE}/create-survey`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        title,
-                        organizerName,
-                        organizerEmail,
-                        participants
-                    })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) throw new Error(data.error || 'Failed to create survey');
-
-                currentSurveyId = data.surveyId;
-                
-                // Show success with links
-                const links = data.participants.map(p => ({
-                    name: p.name,
-                    email: p.email,
-                    link: `${window.location.origin}?link=${p.unique_link}`
-                }));
-
-                showSuccess('setupSuccess', `Survey created! Unique links have been generated for each participant. You can now send them via email.`);
-                
-                // Optionally auto-open email client
-                const emailBody = links.map(l => `${l.name} (${l.email}): ${l.link}`).join('\n\n');
-                const mailto = `mailto:${organizerEmail}?subject=Survey Links - ${title}&body=${encodeURIComponent('Survey Links:\n\n' + emailBody)}`;
-                
-                setTimeout(() => {
-                    if (confirm('Would you like to email yourself the participant links?')) {
-                        window.location.href = mailto;
-                    }
-                }, 1000);
-
-            } catch (error) {
-                showError('setupError', error.message);
-                btn.disabled = false;
-                btn.textContent = 'Create Survey & Send Invites →';
-            }
-        }
-
-        // Load Survey from Link (Participant)
-        async function loadSurveyFromLink() {
-            const linkInput = document.getElementById('surveyLinkInput').value.trim();
-            
-            if (!linkInput) {
-                showError('linkError', 'Please enter your survey link');
-                return;
-            }
-
-            try {
-                const response = await fetch(`${API_BASE}/get-survey?link=${linkInput}`);
-                const data = await response.json();
-
-                if (!response.ok) throw new Error(data.error || 'Invalid survey link');
-
-                if (data.status === 'completed') {
-                    showError('linkError', 'You have already completed this survey');
-                    return;
-                }
-
-                currentLink = linkInput;
-                loadParticipantSurvey(data.participant);
-
-            } catch (error) {
-                showError('linkError', error.message);
-            }
-        }
-
-        // Load Participant Survey
-        function loadParticipantSurvey(participant) {
-            document.getElementById('currentParticipantName').textContent = participant.name;
-            document.getElementById('currentParticipantEmail').textContent = participant.email;
+        function startSurvey() {
+            if (participants.length === 0) return;
             
             generateSurveyQuestions();
-            showSection('participantSurvey');
+            currentParticipantIndex = 0;
+            loadParticipantSurvey();
+            switchSection('survey');
         }
 
-        // Generate Survey Questions (same as before)
-        function generateSurveyQuestions() {
-            // Include the question generation logic from previous file
-            // This creates all the form questions
+        function loadParticipantSurvey() {
+            const participant = participants[currentParticipantIndex];
+            
+            document.getElementById('currentParticipant').textContent = participant.name;
+            document.getElementById('currentRole').textContent = participant.role;
+            document.getElementById('currentResponseNum').textContent = currentParticipantIndex + 1;
+            document.getElementById('totalResponses').textContent = participants.length;
+            
+            document.getElementById('diagnosticForm').reset();
+            updateProgress();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            if (currentParticipantIndex === participants.length - 1) {
+                submitBtn.textContent = 'Complete & View Dashboard →';
+            } else {
+                submitBtn.textContent = `Submit & Continue to ${participants[currentParticipantIndex + 1].name} →`;
+            }
+
+            window.scrollTo(0, 0);
         }
 
-        // Submit Response
-        async function submitResponse(event) {
-            event.preventDefault();
-
-            const formData = new FormData(event.target);
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
             const responses = {};
             
             for (let [key, value] of formData.entries()) {
                 responses[key] = value;
             }
-
-            try {
-                const response = await fetch(`${API_BASE}/submit-response`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        link: currentLink,
-                        responses
-                    })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) throw new Error(data.error || 'Failed to submit response');
-
-                showSection('completionMessage');
-
-            } catch (error) {
-                alert('Error submitting response: ' + error.message);
+            
+            // Save responses
+            participants[currentParticipantIndex].responses = responses;
+            participants[currentParticipantIndex].completed = true;
+            
+            allResponses.push({
+                participantId: participants[currentParticipantIndex].id,
+                participantName: participants[currentParticipantIndex].name,
+                participantEmail: participants[currentParticipantIndex].email,
+                participantRole: participants[currentParticipantIndex].role,
+                responses: responses
+            });
+            
+            // Next participant or dashboard
+            if (currentParticipantIndex < participants.length - 1) {
+                currentParticipantIndex++;
+                loadParticipantSurvey();
+            } else {
+                generateDashboard();
+                switchSection('dashboard');
             }
         }
 
-        // Utility Functions
-        function showError(elementId, message) {
-            const el = document.getElementById(elementId);
-            el.textContent = message;
-            el.style.display = 'block';
+        function updateProgress() {
+            const form = document.getElementById('diagnosticForm');
+            const totalQuestions = Object.values(categories).reduce((sum, cat) => sum + cat.keys.length, 0);
+            const answeredQuestions = new Set();
+            
+            form.querySelectorAll('input[type="radio"]:checked').forEach(input => {
+                answeredQuestions.add(input.name);
+            });
+            
+            const progress = (answeredQuestions.size / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
         }
 
-        function showSuccess(elementId, message) {
-            const el = document.getElementById(elementId);
-            el.textContent = message;
-            el.style.display = 'block';
+        function switchSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(section).classList.add('active');
+            
+            const buttons = document.querySelectorAll('.view-btn');
+            if (section === 'setup') buttons[0].classList.add('active');
+            if (section === 'survey') buttons[1].classList.add('active');
+            if (section === 'dashboard') buttons[2].classList.add('active');
+        }
+
+        // Dashboard generation
+        function generateDashboard() {
+            const aggregateScores = {};
+            const participantScores = [];
+            
+            // Initialize
+            for (let category of Object.keys(categories)) {
+                aggregateScores[category] = [];
+            }
+            
+            // Collect all responses
+            allResponses.forEach(response => {
+                const scores = {};
+                for (let [category, data] of Object.entries(categories)) {
+                    const score = calculateCategoryScore(data.keys, response.responses);
+                    aggregateScores[category].push(score);
+                    scores[category] = score;
+                }
+                
+                const overall = Object.values(scores).reduce((a, b) => a + b, 0) / Object.keys(scores).length;
+                
+                participantScores.push({
+                    name: response.participantName,
+                    email: response.participantEmail,
+                    role: response.participantRole,
+                    scores: scores,
+                    overall: overall
+                });
+            });
+            
+            // Calculate averages
+            const avgScores = {};
+            const scoreRanges = {};
+            for (let [category, scores] of Object.entries(aggregateScores)) {
+                avgScores[category] = scores.reduce((a, b) => a + b, 0) / scores.length;
+                scoreRanges[category] = {
+                    min: Math.min(...scores),
+                    max: Math.max(...scores),
+                    variance: scores.length > 1 ? (Math.max(...scores) - Math.min(...scores)) : 0
+                };
+            }
+            
+            const overallScore = Object.values(avgScores).reduce((a, b) => a + b, 0) / Object.keys(avgScores).length;
+            
+            // Update stats
+            document.getElementById('overallScore').textContent = (overallScore * 25).toFixed(0) + '%';
+            document.getElementById('participantsTotal').textContent = participants.length;
+            
+            const strengths = Object.values(avgScores).filter(s => s >= 2.5).length;
+            document.getElementById('strengthCount').textContent = strengths;
+            
+            let readiness = 'Emerging';
+            if (overallScore >= 3.5) readiness = 'Great';
+            else if (overallScore >= 2.5) readiness = 'Good';
+            else if (overallScore >= 1.5) readiness = 'Developing';
+            
+            document.getElementById('readiness').textContent = readiness;
+            
+            // Generate visualizations
+            generateRadarChart(avgScores);
+            generateBarChart(avgScores);
+            generateResultsTable(avgScores, scoreRanges);
+            generateRecommendations(avgScores);
+            generateParticipantComparison(participantScores);
+        }
+
+        function calculateCategoryScore(questionKeys, responses) {
+            let total = 0;
+            let count = 0;
+            
+            questionKeys.forEach(key => {
+                if (responses[key]) {
+                    total += gradeValues[responses[key]];
+                    count++;
+                }
+            });
+            
+            return count > 0 ? total / count : 0;
+        }
+
+        function getLetterGrade(score) {
+            if (score >= 3.5) return 'A';
+            if (score >= 2.5) return 'B';
+            if (score >= 1.5) return 'C';
+            if (score >= 0.5) return 'D';
+            return 'F';
+        }
+
+        function generateRadarChart(scores) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            if (radarChart) radarChart.destroy();
+            
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: Object.keys(scores),
+                    datasets: [{
+                        label: 'Average Performance',
+                        data: Object.values(scores),
+                        backgroundColor: 'rgba(233, 69, 96, 0.2)',
+                        borderColor: 'rgba(233, 69, 96, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(233, 69, 96, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(233, 69, 96, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 4,
+                            ticks: {
+                                stepSize: 1,
+                                color: '#a0a0b8'
+                            },
+                            grid: {
+                                color: '#2a2a4a'
+                            },
+                            pointLabels: {
+                                color: '#e8e8f0',
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateBarChart(scores) {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            
+            if (barChart) barChart.destroy();
+            
+            const sortedScores = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            
+            barChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedScores.map(s => s[0]),
+                    datasets: [{
+                        label: 'Score',
+                        data: sortedScores.map(s => s[1]),
+                        backgroundColor: sortedScores.map(s => {
+                            if (s[1] >= 3.5) return 'rgba(0, 217, 163, 0.8)';
+                            if (s[1] >= 2.5) return 'rgba(76, 175, 80, 0.8)';
+                            if (s[1] >= 1.5) return 'rgba(255, 167, 38, 0.8)';
+                            if (s[1] >= 0.5) return 'rgba(255, 152, 0, 0.8)';
+                            return 'rgba(233, 69, 96, 0.8)';
+                        }),
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            min: 0,
+                            max: 4,
+                            ticks: {
+                                color: '#a0a0b8'
+                            },
+                            grid: {
+                                color: '#2a2a4a'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#e8e8f0'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateResultsTable(scores, ranges) {
+            const tbody = document.querySelector('#resultsTable tbody');
+            tbody.innerHTML = '';
+            
+            for (let [category, score] of Object.entries(scores)) {
+                const grade = getLetterGrade(score);
+                const percentage = (score * 25).toFixed(0);
+                const range = ranges[category];
+                const rangeText = participants.length > 1 ? 
+                    `${getLetterGrade(range.min)} - ${getLetterGrade(range.max)}` : 
+                    '-';
+                
+                const row = `
+                    <tr>
+                        <td>${category}</td>
+                        <td><span class="grade-badge grade-${grade}">${grade}</span></td>
+                        <td>${percentage}%</td>
+                        <td>${rangeText}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            }
+        }
+
+        function generateRecommendations(scores) {
+            const container = document.getElementById('recommendations');
+            container.innerHTML = '';
+            
+            const recommendationText = {
+                'Level 5 Leadership': 'Focus on developing leaders who are ambitious for the cause rather than themselves. Implement structured leadership development programs that emphasize humility and professional will.',
+                'First Who, Then What': 'Strengthen your hiring and people management processes. Ensure rigorous selection criteria and commit to getting the right people in the right seats before making strategic decisions.',
+                'Confront Brutal Facts': 'Create a culture where truth-telling is rewarded. Implement red flag mechanisms and establish regular forums for honest dialogue about challenges.',
+                'Hedgehog Concept': 'Clarify your three circles: what you can be passionate about, what you can be best in the world at, and what drives your economic engine. Simplify your strategy around this insight.',
+                'Culture of Discipline': 'Build a framework of freedom and responsibility. Recruit self-disciplined people and create systems that enable them to take ownership without bureaucracy.',
+                'The Flywheel': 'Focus on cumulative progress rather than quick wins. Document and communicate how small consistent actions build momentum toward breakthrough results.',
+                'Preserve Core/Stimulate Progress': 'Clearly define your core values and commit to them unchangingly while encouraging innovation in everything else. Set BHAGs that align with your Hedgehog Concept.',
+                'Clock Building': 'Build mechanisms and systems that outlast any individual leader. Focus on creating a self-sustaining culture rather than relying on charismatic leadership.',
+                'Output Results': 'Measure and track your performance rigorously. Ensure you are delivering superior results, making a distinctive impact, and building for lasting endurance.'
+            };
+            
+            const sortedScores = Object.entries(scores).sort((a, b) => a[1] - b[1]);
+            const weakest = sortedScores.slice(0, 3).filter(([_, score]) => score < 2.5);
+            
+            if (weakest.length === 0) {
+                container.innerHTML = `
+                    <div class="recommendation-card">
+                        <div class="recommendation-title">🎉 Strong Performance Across All Areas</div>
+                        <div class="recommendation-text">Your organization shows strength across the Good to Great framework. Continue to build momentum through the flywheel effect and maintain your disciplined approach to greatness.</div>
+                    </div>
+                `;
+            } else {
+                weakest.forEach(([category, score]) => {
+                    const card = `
+                        <div class="recommendation-card">
+                            <div class="recommendation-title">Priority Focus: ${category}</div>
+                            <div class="recommendation-text">${recommendationText[category]}</div>
+                        </div>
+                    `;
+                    container.innerHTML += card;
+                });
+            }
+        }
+
+        function generateParticipantComparison(participantScores) {
+            const container = document.getElementById('participantComparison');
+            
+            // Sort by overall score
+            participantScores.sort((a, b) => b.overall - a.overall);
+            
+            container.innerHTML = `
+                <div class="participant-comparison">
+                    ${participantScores.map(p => `
+                        <div class="participant-score-card">
+                            <div class="participant-score-name">${p.name}</div>
+                            <div class="participant-score-role">${p.email}</div>
+                            <div class="participant-score-role">${p.role}</div>
+                            <div class="participant-score-value">${(p.overall * 25).toFixed(0)}%</div>
+                            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+                                Grade: <span class="grade-badge grade-${getLetterGrade(p.overall)}">${getLetterGrade(p.overall)}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function exportResults() {
+            alert('PDF export functionality would be implemented using a library like jsPDF or html2pdf.\n\nThis would generate a comprehensive report including:\n• Overall statistics\n• All charts and graphs\n• Individual participant scores\n• Detailed recommendations');
+        }
+
+        function restartSurvey() {
+            if (confirm('Are you sure you want to start a new survey? All current data will be lost.')) {
+                participants = [];
+                allResponses = [];
+                currentParticipantIndex = 0;
+                updateParticipantsList();
+                switchSection('setup');
+                document.getElementById('progressBar').style.width = '0%';
+            }
+        }
+
+        function getCurrentLink() {
+            return window.location.href.split('?')[0];
+        }
+
+        function copyCurrentLink() {
+            const link = getCurrentLink();
+            navigator.clipboard.writeText(link).then(() => {
+                alert('Survey link copied to clipboard!\n\n' + link);
+            }).catch(() => {
+                prompt('Copy this link:', link);
+            });
+        }
+
+        function sendEmail(email, name) {
+            const link = getCurrentLink();
+            const subject = encodeURIComponent('Good to Great Diagnostic Survey - Your Input Requested');
+            const body = encodeURIComponent(
+                `Dear ${name},\n\n` +
+                `You've been invited to participate in our Good to Great organizational diagnostic survey.\n\n` +
+                `This assessment evaluates our organization across the eight core principles from Jim Collins' "Good to Great" framework. Your honest feedback is valuable and will help us identify our strengths and areas for improvement.\n\n` +
+                `The survey takes approximately 15-20 minutes to complete.\n\n` +
+                `Please click the link below to begin:\n${link}\n\n` +
+                `Thank you for your participation!\n\n` +
+                `Best regards`
+            );
+            
+            window.open(`mailto:${email}?subject=${subject}&body=${body}`);
+        }
+
+        function sendAllEmails() {
+            if (participants.length === 0) return;
+            
+            const link = getCurrentLink();
+            const emails = participants.map(p => p.email).join(',');
+            const subject = encodeURIComponent('Good to Great Diagnostic Survey - Your Input Requested');
+            const body = encodeURIComponent(
+                `Dear Team,\n\n` +
+                `You've been invited to participate in our Good to Great organizational diagnostic survey.\n\n` +
+                `This assessment evaluates our organization across the eight core principles from Jim Collins' "Good to Great" framework. Your honest feedback is valuable and will help us identify our strengths and areas for improvement.\n\n` +
+                `The survey takes approximately 15-20 minutes to complete.\n\n` +
+                `Please click the link below to begin:\n${link}\n\n` +
+                `Thank you for your participation!\n\n` +
+                `Best regards`
+            );
+            
+            window.open(`mailto:${emails}?subject=${subject}&body=${body}`);
         }
 
         // Initialize
-        window.addEventListener('DOMContentLoaded', () => {
-            // Check if there's a link in URL
-            const urlParams = new URLSearchParams(window.location.search);
-            const linkParam = urlParams.get('link');
-            
-            if (linkParam) {
-                document.getElementById('surveyLinkInput').value = linkParam;
-                showSection('linkEntry');
-                loadSurveyFromLink();
-            }
-        });
+        updateParticipantsList();
     </script>
 </body>
 </html>
